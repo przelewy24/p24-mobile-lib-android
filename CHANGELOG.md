@@ -1,3 +1,7 @@
+### Version 3.5.75
+- Publish the library to https://mobile.przelewy24.pl/packages/maven/ - no credentials needed
+- Declare dependencies in the POM so they resolve transitively
+
 ### Version 3.5.74
 - Add ability to allow Google Pay device tokens
 
