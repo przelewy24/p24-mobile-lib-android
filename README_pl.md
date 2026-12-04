@@ -47,25 +47,47 @@ dependencies {
 
 ```
 
-Alternatywnie, biblioteka P24 może być dodana do projektu z wykorzystaniem Maven'a - w tym przypadku na górze pliku `build.gradle` należy dodać linie:
-
-`apply from: 'https://mobile.przelewy24.pl/p24lib.gradle'`
-
-Następnie w sekcji `repositories` dodać wartość `p24()`: 
+Alternatywnie, biblioteka P24 może być dodana do projektu z wykorzystaniem Maven'a. W sekcji `repositories` należy dodać repozytorium:
 
 ```gradle
 repositories {
     google()
-    jcenter()
-    p24()
+    mavenCentral()
+    maven {
+        url 'https://mobile.przelewy24.pl/packages/maven/'
+        content { includeGroup 'pl.przelewy24' }
+    }
 }
 ```
 
 I na koniec, w sekcji `dependencies` dodać wpis: `implementation "pl.przelewy24:p24lib:+"`:
 
+```gradle
 dependencies {
     implementation "pl.przelewy24:p24lib:+"
 }
+```
+
+Repozytorium nie wymaga żadnych poświadczeń. Od wersji 3.5.75 biblioteka
+deklaruje swoje zależności (`androidx.appcompat`, `androidx.core:core-ktx`,
+`play-services-wallet`), więc pobierają się tranzytywnie i nie trzeba ich
+dodawać ręcznie.
+
+> **Wersje dynamiczne.** Gradle przechowuje rozwiązane wersje dynamiczne (`+`)
+> w pamięci podręcznej przez 24 godziny, więc świeżo wydana wersja nie pojawi
+> się od razu. Zbuduj z `--refresh-dependencies` albo skróć ten czas:
+>
+> ```gradle
+> configurations.all {
+>     resolutionStrategy.cacheDynamicVersionsFor 10, 'minutes'
+> }
+> ```
+
+> **Starsza metoda.** Dotychczasowe integracje dodają na górze `build.gradle`
+> wpis `apply from: 'https://mobile.przelewy24.pl/p24lib.gradle'` i używają
+> `p24()` w sekcji `repositories`. Nadal to działa, ale nie jest zalecane:
+> przy każdym budowaniu pobiera i wykonuje zdalny kod Gradle, bez przypiętej
+> wersji i bez sumy kontrolnej. Lepiej użyć jawnego bloku `maven { url ... }`.
 
 ### Proguard
 

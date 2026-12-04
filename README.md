@@ -47,25 +47,47 @@ dependencies {
 
 ```
 
-Alternatively, the P24 library can be added to the project using Maven - in this case add the line to the top of the `build.gradle` file:
-
-`apply from: 'https://mobile.przelewy24.pl/p24lib.gradle'`
-
-Next, at `repositories` section, add value `p24()`: 
+Alternatively, the P24 library can be added to the project using Maven. Add the repository at the `repositories` section:
 
 ```gradle
 repositories {
     google()
-    jcenter()
-    p24()
+    mavenCentral()
+    maven {
+        url 'https://mobile.przelewy24.pl/packages/maven/'
+        content { includeGroup 'pl.przelewy24' }
+    }
 }
 ```
 
 At the end, at `dependencies` section, add entry `implementation "pl.przelewy24:p24lib:+"`:
 
+```gradle
 dependencies {
     implementation "pl.przelewy24:p24lib:+"
 }
+```
+
+No credentials are required. From version 3.5.75 onwards the library declares
+its dependencies (`androidx.appcompat`, `androidx.core:core-ktx`,
+`play-services-wallet`), so they are resolved transitively and do not have to be
+added by hand.
+
+> **Dynamic versions.** Gradle caches resolved dynamic versions (`+`) for 24
+> hours, so a freshly released version is not picked up immediately. Build with
+> `--refresh-dependencies`, or shorten the cache:
+>
+> ```gradle
+> configurations.all {
+>     resolutionStrategy.cacheDynamicVersionsFor 10, 'minutes'
+> }
+> ```
+
+> **Legacy.** Older integrations add `apply from: 'https://mobile.przelewy24.pl/p24lib.gradle'`
+> at the top of `build.gradle` and use `p24()` in the `repositories` section.
+> This still works, but is no longer recommended: it executes remote Gradle code
+> on every build, without version pinning or a checksum. Prefer the explicit
+> `maven { url ... }` block above.
 
 ### Proguard
 
